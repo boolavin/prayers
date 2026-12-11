@@ -11,8 +11,6 @@ const prayers = {
   },
   common: {
     file: 'common.txt',
-    kicker: 'ДЛЯ ЛЮБОГО ВРЕМЕНИ',
-    title: 'Общие молитвы',
   },
 };
 
@@ -26,6 +24,7 @@ const cache = new Map();
 let activePrayer = 'morning';
 let currentText = '';
 let readingScale = 1;
+let followsSystemTheme = true;
 
 function readPreference(key) {
   try {
@@ -44,9 +43,10 @@ function savePreference(key, value) {
 }
 
 function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  themeButton.setAttribute('aria-label', theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему');
-  savePreference('quiet-prayer-theme', theme);
+  const effectiveTheme = theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = effectiveTheme;
+  themeButton.setAttribute('aria-label', effectiveTheme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему');
+  document.querySelector('meta[name="theme-color"]').content = effectiveTheme === 'dark' ? '#1d201d' : '#f6f3ec';
 }
 
 function setReadingScale(scale) {
@@ -55,8 +55,7 @@ function setReadingScale(scale) {
   savePreference('quiet-prayer-reading-scale', readingScale.toFixed(1));
 }
 
-function renderPrayer(text) {
-  content.replaceChildren();
+function appendPrayerText(container, text) {
   const paragraphs = [];
   let lines = [];
 
@@ -81,17 +80,52 @@ function renderPrayer(text) {
 
   for (const item of paragraphs) {
     if (item.type === 'separator') {
-      content.append(document.createElement('hr'));
+      container.append(document.createElement('hr'));
       continue;
     }
 
-    const paragraph = document.createElement(item.text.startsWith('Молитва ') || item.text.startsWith('Пс.') ? 'h3' : 'p');
+    const paragraph = document.createElement(item.text.startsWith('Молитва ') || item.text.startsWith('Пс.') ? 'h4' : 'p');
     paragraph.textContent = item.text;
-    if (paragraph.tagName === 'H3') {
+    if (paragraph.tagName === 'H4') {
       paragraph.className = 'common-heading';
     }
-    content.append(paragraph);
+    container.append(paragraph);
   }
+}
+
+function renderPrayer(prayerText, commonText) {
+  content.replaceChildren();
+
+  const mainSection = document.createElement('section');
+  mainSection.className = 'prayer-section';
+  appendPrayerText(mainSection, prayerText);
+
+  const commonSection = document.createElement('section');
+  commonSection.className = 'prayer-section common-prayer-section';
+  const commonHeading = document.createElement('div');
+  commonHeading.className = 'common-section-heading';
+  const commonKicker = document.createElement('p');
+  commonKicker.className = 'section-kicker';
+  commonKicker.textContent = 'ДЛЯ ЛЮБОГО ВРЕМЕНИ';
+  const commonTitle = document.createElement('h3');
+  commonTitle.className = 'section-title';
+  commonTitle.textContent = 'Общие молитвы';
+  commonHeading.append(commonKicker, commonTitle);
+  commonSection.append(commonHeading);
+  appendPrayerText(commonSection, commonText);
+
+  content.append(mainSection, commonSection);
+}
+
+async function fetchPrayer(key) {
+  if (!cache.has(key)) {
+    const response = await fetch(new URL(`src/${prayers[key].file}`, document.baseURI));
+    if (!response.ok) {
+      throw new Error(`Prayer request failed: ${response.status}`);
+    }
+    cache.set(key, await response.text());
+  }
+  return cache.get(key);
 }
 
 function showError() {
@@ -127,21 +161,14 @@ async function loadPrayer(key, refresh = false) {
   try {
     if (refresh) {
       cache.delete(key);
+      cache.delete('common');
     }
-    let text = cache.get(key);
-    if (!text) {
-      const response = await fetch(new URL(`src/${prayer.file}`, document.baseURI));
-      if (!response.ok) {
-        throw new Error(`Prayer request failed: ${response.status}`);
-      }
-      text = await response.text();
-      cache.set(key, text);
-    }
+    const [prayerText, commonText] = await Promise.all([fetchPrayer(key), fetchPrayer('common')]);
     if (activePrayer !== key) {
       return;
     }
-    currentText = text;
-    renderPrayer(text);
+    currentText = `${prayerText.trim()}\n\n${commonText.trim()}`;
+    renderPrayer(prayerText, commonText);
   } catch {
     if (activePrayer === key) {
       currentText = '';
@@ -218,11 +245,20 @@ copyButton.addEventListener('click', async () => {
 });
 
 themeButton.addEventListener('click', () => {
-  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  followsSystemTheme = false;
+  applyTheme(theme);
+  savePreference('quiet-prayer-theme', theme);
 });
 
 const savedTheme = readPreference('quiet-prayer-theme');
-applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+followsSystemTheme = savedTheme !== 'dark' && savedTheme !== 'light';
+applyTheme(followsSystemTheme ? null : savedTheme);
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+  if (followsSystemTheme) {
+    applyTheme(event.matches ? 'dark' : 'light');
+  }
+});
 const savedScale = Number(readPreference('quiet-prayer-reading-scale'));
 setReadingScale(Number.isFinite(savedScale) && savedScale >= 0.8 && savedScale <= 1.3 ? savedScale : 1);
 loadPrayer(activePrayer);

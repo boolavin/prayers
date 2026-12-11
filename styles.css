@@ -32,6 +32,29 @@
   --shadow: 0 22px 65px rgb(0 0 0 / 18%), 0 2px 8px rgb(0 0 0 / 10%);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --page: #1d201d;
+    --paper: #252925;
+    --ink: #ebe8de;
+    --muted: #a7a89d;
+    --faint: #888b80;
+    --line: #393e38;
+    --accent: #c6ad7d;
+    --accent-soft: #34352e;
+    --shadow: 0 22px 65px rgb(0 0 0 / 18%), 0 2px 8px rgb(0 0 0 / 10%);
+  }
+
+  :root:not([data-theme='light']) .icon-sun {
+    display: none;
+  }
+
+  :root:not([data-theme='light']) .icon-moon {
+    display: block;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -41,7 +64,7 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(ellipse at 50% 0%, rgb(225 216 194 / 19%), transparent 48rem),
+    radial-gradient(ellipse at 50% 0%, rgb(175 157 119 / 7%), transparent 48rem),
     var(--page);
   color: var(--ink);
   transition: background-color 180ms ease, color 180ms ease;
@@ -210,7 +233,7 @@ h1 span {
 }
 
 .prayer-tab {
-  min-height: 43px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -289,8 +312,8 @@ h1 span {
 }
 
 .text-size-button {
-  width: 29px;
-  height: 29px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 5px;
@@ -310,7 +333,10 @@ h1 span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 0 5px 3px;
+  min-width: 36px;
+  min-height: 36px;
+  justify-content: center;
+  padding: 5px 3px;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -363,13 +389,50 @@ h2 {
   padding: 30px clamp(4px, 4vw, 34px) 25px;
   color: var(--ink);
   font-family: 'Literata', Georgia, serif;
-  font-size: calc(16px * var(--reading-scale));
-  line-height: 1.9;
+  font-size: calc(17px * var(--reading-scale));
+  line-height: 1.85;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-wrap: pretty;
   transition: font-size 160ms ease;
 }
 
+.prayer-section {
+  min-width: 0;
+}
+
+.common-prayer-section {
+  margin-top: 18px;
+  padding-top: 29px;
+  border-top: 1px solid var(--line);
+}
+
+.common-section-heading {
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.section-kicker {
+  margin: 0 0 7px;
+  color: var(--accent);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .16em;
+}
+
+.section-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: 'Literata', Georgia, serif;
+  font-size: calc(22px * var(--reading-scale));
+  font-weight: 400;
+  letter-spacing: -.035em;
+  line-height: 1.4;
+}
+
 .prayer-copy p {
-  margin: 0 0 18px;
+  margin: 0 0 21px;
 }
 
 .prayer-copy p:last-child {
@@ -379,7 +442,8 @@ h2 {
 .prayer-copy .common-heading {
   margin: 26px 0 13px;
   color: var(--accent);
-  font-size: calc(18px * var(--reading-scale));
+  font-size: calc(19px * var(--reading-scale));
+  font-weight: 400;
   line-height: 1.5;
 }
 
@@ -387,8 +451,12 @@ h2 {
   margin-top: 0;
 }
 
+.common-prayer-section > .common-heading:first-of-type {
+  margin-top: 0;
+}
+
 .prayer-copy hr {
-  width: 34px;
+  width: 42px;
   height: 1px;
   margin: 27px auto;
   border: 0;
@@ -457,6 +525,12 @@ h2 {
   color: var(--accent);
 }
 
+@media (min-width: 601px) and (max-width: 760px) {
+  .prayer-card {
+    padding-inline: 32px;
+  }
+}
+
 @media (max-width: 600px) {
   .page-shell {
     width: min(100% - 32px, 460px);
@@ -481,7 +555,7 @@ h2 {
   }
 
   .prayer-tab {
-    min-height: 39px;
+    min-height: 44px;
     gap: 5px;
     padding: 0 11px;
     font-size: 11px;
@@ -504,9 +578,8 @@ h2 {
   }
 
   .copy-button {
-    width: 29px;
-    height: 29px;
-    justify-content: center;
+    width: 36px;
+    height: 36px;
   }
 
   .prayer-heading {
@@ -514,12 +587,21 @@ h2 {
   }
 
   .prayer-copy {
-    padding: 26px 2px 23px;
-    font-size: calc(15px * var(--reading-scale));
+    padding: 26px 2px 25px;
+    font-size: calc(16px * var(--reading-scale));
   }
 
   .prayer-copy .common-heading {
-    font-size: calc(17px * var(--reading-scale));
+    font-size: calc(18px * var(--reading-scale));
+  }
+
+  .common-prayer-section {
+    margin-top: 13px;
+    padding-top: 25px;
+  }
+
+  .common-section-heading {
+    margin-bottom: 22px;
   }
 
   .closing-note {
@@ -539,7 +621,7 @@ h2 {
   }
 
   .prayer-tab {
-    padding: 0 8px;
+    padding: 0 10px;
   }
 
   .tab-symbol {
