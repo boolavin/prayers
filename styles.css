@@ -294,8 +294,25 @@ a:focus-visible,
   min-height: 57px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 12px;
+}
+
+.prayer-icon-small {
+  display: flex;
+  align-items: center;
+}
+
+.prayer-icon-small img {
+  height: 30px;
+  width: auto;
+  border-radius: 4px;
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+
+.prayer-icon-small img:hover {
+  opacity: 1;
 }
 
 .reading-tools {
@@ -446,7 +463,8 @@ a:focus-visible,
   }
 
   .topbar {
-    height: 76px;
+    height: auto;
+    padding: 15px 0;
   }
 
   .site-icon {
@@ -476,6 +494,10 @@ a:focus-visible,
 
   .card-topline {
     min-height: 53px;
+  }
+  
+  .prayer-icon-small img {
+    height: 25px;
   }
 
   .copy-button span {
