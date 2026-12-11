@@ -1,0 +1,228 @@
+const prayers = {
+  morning: {
+    file: 'morning.txt',
+    kicker: 'УТРЕННЕЕ ПРАВИЛО',
+    title: 'Утренние молитвы',
+  },
+  evening: {
+    file: 'evening.txt',
+    kicker: 'ВЕЧЕРНЕЕ ПРАВИЛО',
+    title: 'Вечерние молитвы',
+  },
+  common: {
+    file: 'common.txt',
+    kicker: 'ДЛЯ ЛЮБОГО ВРЕМЕНИ',
+    title: 'Общие молитвы',
+  },
+};
+
+const tabs = [...document.querySelectorAll('.prayer-tab')];
+const content = document.querySelector('#prayer-content');
+const title = document.querySelector('#prayer-title');
+const kicker = document.querySelector('#prayer-kicker');
+const copyButton = document.querySelector('.copy-button');
+const themeButton = document.querySelector('.theme-toggle');
+const cache = new Map();
+let activePrayer = 'morning';
+let currentText = '';
+let readingScale = 1;
+
+function readPreference(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Preferences are optional when browser storage is unavailable.
+  }
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.setAttribute('aria-label', theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему');
+  savePreference('quiet-prayer-theme', theme);
+}
+
+function setReadingScale(scale) {
+  readingScale = Math.min(1.3, Math.max(0.8, scale));
+  document.documentElement.style.setProperty('--reading-scale', readingScale.toFixed(1));
+  savePreference('quiet-prayer-reading-scale', readingScale.toFixed(1));
+}
+
+function renderPrayer(text) {
+  content.replaceChildren();
+  const paragraphs = [];
+  let lines = [];
+
+  function flushParagraph() {
+    if (lines.length > 0) {
+      paragraphs.push({ type: 'paragraph', text: lines.join(' ').trim() });
+      lines = [];
+    }
+  }
+
+  for (const line of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    if (/^\s*[—–-]{3,}\s*$/.test(line)) {
+      flushParagraph();
+      paragraphs.push({ type: 'separator' });
+    } else if (line.trim() === '') {
+      flushParagraph();
+    } else {
+      lines.push(line.trim());
+    }
+  }
+  flushParagraph();
+
+  for (const item of paragraphs) {
+    if (item.type === 'separator') {
+      content.append(document.createElement('hr'));
+      continue;
+    }
+
+    const paragraph = document.createElement(item.text.startsWith('Молитва ') || item.text.startsWith('Пс.') ? 'h3' : 'p');
+    paragraph.textContent = item.text;
+    if (paragraph.tagName === 'H3') {
+      paragraph.className = 'common-heading';
+    }
+    content.append(paragraph);
+  }
+}
+
+function showError() {
+  content.replaceChildren();
+  const message = document.createElement('p');
+  message.className = 'state-message';
+  message.textContent = 'Не удалось загрузить текст. Проверьте соединение и попробуйте ещё раз.';
+
+  const retry = document.createElement('button');
+  retry.className = 'retry-button';
+  retry.type = 'button';
+  retry.textContent = 'Попробовать снова';
+  retry.addEventListener('click', () => loadPrayer(activePrayer, true));
+
+  content.append(message, retry);
+  content.setAttribute('aria-busy', 'false');
+}
+
+async function loadPrayer(key, refresh = false) {
+  const prayer = prayers[key];
+  activePrayer = key;
+  title.textContent = prayer.title;
+  kicker.textContent = prayer.kicker;
+  content.setAttribute('aria-labelledby', `tab-${key}`);
+  content.setAttribute('aria-busy', 'true');
+  content.replaceChildren();
+
+  const loadingMessage = document.createElement('p');
+  loadingMessage.className = 'state-message';
+  loadingMessage.textContent = 'Загружаем молитву…';
+  content.append(loadingMessage);
+
+  try {
+    if (refresh) {
+      cache.delete(key);
+    }
+    let text = cache.get(key);
+    if (!text) {
+      const response = await fetch(new URL(`src/${prayer.file}`, document.baseURI));
+      if (!response.ok) {
+        throw new Error(`Prayer request failed: ${response.status}`);
+      }
+      text = await response.text();
+      cache.set(key, text);
+    }
+    if (activePrayer !== key) {
+      return;
+    }
+    currentText = text;
+    renderPrayer(text);
+  } catch {
+    if (activePrayer === key) {
+      currentText = '';
+      showError();
+    }
+  } finally {
+    if (activePrayer === key) {
+      content.setAttribute('aria-busy', 'false');
+    }
+  }
+}
+
+function selectPrayer(key, moveFocus = false) {
+  for (const tab of tabs) {
+    const selected = tab.dataset.prayer === key;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    if (selected && moveFocus) {
+      tab.focus();
+    }
+  }
+  loadPrayer(key);
+}
+
+for (const tab of tabs) {
+  tab.addEventListener('click', () => selectPrayer(tab.dataset.prayer));
+  tab.addEventListener('keydown', (event) => {
+    const currentIndex = tabs.indexOf(tab);
+    let nextIndex;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (currentIndex + 1) % tabs.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    selectPrayer(tabs[nextIndex].dataset.prayer, true);
+  });
+}
+
+document.querySelectorAll('[data-size-change]').forEach((button) => {
+  button.addEventListener('click', () => {
+    setReadingScale(readingScale + Number(button.dataset.sizeChange) * 0.1);
+  });
+});
+
+copyButton.addEventListener('click', async () => {
+  if (!currentText || !navigator.clipboard) {
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(currentText.trim());
+    copyButton.classList.add('is-copied');
+    copyButton.setAttribute('aria-label', 'Молитва скопирована');
+    const label = copyButton.querySelector('span');
+    if (label) {
+      label.textContent = 'Скопировано';
+    }
+    window.setTimeout(() => {
+      copyButton.classList.remove('is-copied');
+      copyButton.setAttribute('aria-label', 'Скопировать молитву');
+      if (label) {
+        label.textContent = 'Копировать';
+      }
+    }, 1800);
+  } catch {
+    copyButton.setAttribute('aria-label', 'Не удалось скопировать молитву');
+  }
+});
+
+themeButton.addEventListener('click', () => {
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+
+const savedTheme = readPreference('quiet-prayer-theme');
+applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+const savedScale = Number(readPreference('quiet-prayer-reading-scale'));
+setReadingScale(Number.isFinite(savedScale) && savedScale >= 0.8 && savedScale <= 1.3 ? savedScale : 1);
+loadPrayer(activePrayer);

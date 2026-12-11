@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3ec">
+    <meta name="description" content="Утренние, вечерние и общие молитвы для тихого чтения и размышления.">
+    <title>Тихое место — молитвы на каждый день</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Тихое место — на главную">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 4.5c-1.6 4.1-5.8 7.3-5.8 12.2a5.8 5.8 0 0 0 11.6 0C21.8 11.8 17.6 8.6 16 4.5Z" stroke="currentColor" stroke-width="1.5" />
+              <path d="M16 13.2c-.8 2-2.7 3.4-2.7 5.7a2.7 2.7 0 0 0 5.4 0c0-2.3-1.9-3.7-2.7-5.7Z" fill="currentColor" opacity=".55" />
+              <path d="M7 25.5h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-name">тихое место</span>
+        </a>
+        <button class="icon-button theme-toggle" type="button" aria-label="Включить тёмную тему" title="Сменить тему">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.7" stroke="currentColor" stroke-width="1.5" />
+            <path d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2m16.22-6.72-1.42 1.42M6.7 17.3l-1.42 1.42m13.44 0-1.42-1.42M6.7 6.7 5.28 5.28" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19.2 15.1A8 8 0 0 1 8.9 4.8 8 8 0 1 0 19.2 15.1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow"><span class="eyebrow-line"></span> МИНУТА ТИШИНЫ</p>
+          <h1 id="page-title">Остановиться.<br><span>Побыть в молитве.</span></h1>
+          <p class="intro-copy">Небольшое пространство для утренних и вечерних молитв. Выберите правило и читайте в своём ритме.</p>
+        </section>
+
+        <section class="reading-area" aria-label="Молитвенное правило">
+          <div class="prayer-tabs" role="tablist" aria-label="Выберите молитвенное правило">
+            <button class="prayer-tab" id="tab-morning" type="button" role="tab" aria-selected="true" aria-controls="prayer-content" data-prayer="morning">
+              <span class="tab-symbol" aria-hidden="true">☼</span>
+              <span>Утро</span>
+            </button>
+            <button class="prayer-tab" id="tab-evening" type="button" role="tab" aria-selected="false" aria-controls="prayer-content" data-prayer="evening" tabindex="-1">
+              <span class="tab-symbol" aria-hidden="true">☾</span>
+              <span>Вечер</span>
+            </button>
+            <button class="prayer-tab" id="tab-common" type="button" role="tab" aria-selected="false" aria-controls="prayer-content" data-prayer="common" tabindex="-1">
+              <span class="tab-symbol tab-symbol-cross" aria-hidden="true">✳</span>
+              <span>Другие молитвы</span>
+            </button>
+          </div>
+
+          <article class="prayer-card">
+            <div class="card-topline">
+              <span class="reading-label"><span class="live-dot" aria-hidden="true"></span> ДЛЯ ЧТЕНИЯ</span>
+              <div class="reading-tools" aria-label="Настройки чтения">
+                <button class="icon-button text-size-button" type="button" data-size-change="-1" aria-label="Уменьшить размер текста" title="Уменьшить текст">а−</button>
+                <button class="icon-button text-size-button" type="button" data-size-change="1" aria-label="Увеличить размер текста" title="Увеличить текст">а+</button>
+                <span class="tool-divider" aria-hidden="true"></span>
+                <button class="copy-button" type="button" aria-label="Скопировать молитву">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <rect x="7" y="6" width="9" height="11" rx="1.8" stroke="currentColor" stroke-width="1.4" />
+                    <path d="M12.5 6V4.8A1.8 1.8 0 0 0 10.7 3H5.8A1.8 1.8 0 0 0 4 4.8v7.4A1.8 1.8 0 0 0 5.8 14H7" stroke="currentColor" stroke-width="1.4" />
+                  </svg>
+                  <span>Копировать</span>
+                </button>
+              </div>
+            </div>
+            <div class="card-rule" aria-hidden="true"></div>
+            <div class="prayer-heading">
+              <p class="prayer-kicker" id="prayer-kicker">УТРЕННЕЕ ПРАВИЛО</p>
+              <h2 id="prayer-title">Утренние молитвы</h2>
+            </div>
+            <div class="card-rule heading-rule" aria-hidden="true"></div>
+            <div class="prayer-copy" id="prayer-content" role="tabpanel" aria-labelledby="tab-morning" tabindex="0" aria-live="polite" aria-busy="true">
+              <p class="state-message">Загружаем молитву…</p>
+            </div>
+            <div class="card-bottomline">
+              <span class="ornament" aria-hidden="true">✳</span>
+              <span>Читайте не спеша</span>
+              <span class="ornament" aria-hidden="true">✳</span>
+            </div>
+          </article>
+        </section>
+
+        <p class="closing-note">Пусть здесь найдётся место тишине, вниманию и благодарности.</p>
+      </main>
+
+      <footer class="footer">
+        <span>Тихое место</span>
+        <span class="footer-separator" aria-hidden="true">·</span>
+        <span>Пространство для молитвы</span>
+      </footer>
+    </div>
+  </body>
+</html>
