@@ -1,0 +1,9 @@
+# IDE project files
+.idea/
+
+# GitHub Pages build output
+_site/
+
+# Operating system files
+.DS_Store
+Thumbs.db
