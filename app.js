@@ -1,13 +1,9 @@
 const prayers = {
   morning: {
     file: 'morning.txt',
-    kicker: 'УТРЕННЕЕ ПРАВИЛО',
-    title: 'Утренние молитвы',
   },
   evening: {
     file: 'evening.txt',
-    kicker: 'ВЕЧЕРНЕЕ ПРАВИЛО',
-    title: 'Вечерние молитвы',
   },
   common: {
     file: 'common.txt',
@@ -16,8 +12,6 @@ const prayers = {
 
 const tabs = [...document.querySelectorAll('.prayer-tab')];
 const content = document.querySelector('#prayer-content');
-const title = document.querySelector('#prayer-title');
-const kicker = document.querySelector('#prayer-kicker');
 const copyButton = document.querySelector('.copy-button');
 const themeButton = document.querySelector('.theme-toggle');
 const cache = new Map();
@@ -102,16 +96,10 @@ function renderPrayer(prayerText, commonText) {
 
   const commonSection = document.createElement('section');
   commonSection.className = 'prayer-section common-prayer-section';
-  const commonHeading = document.createElement('div');
-  commonHeading.className = 'common-section-heading';
-  const commonKicker = document.createElement('p');
-  commonKicker.className = 'section-kicker';
-  commonKicker.textContent = 'ДЛЯ ЛЮБОГО ВРЕМЕНИ';
   const commonTitle = document.createElement('h3');
   commonTitle.className = 'section-title';
   commonTitle.textContent = 'Общие молитвы';
-  commonHeading.append(commonKicker, commonTitle);
-  commonSection.append(commonHeading);
+  commonSection.append(commonTitle);
   appendPrayerText(commonSection, commonText);
 
   content.append(mainSection, commonSection);
@@ -145,10 +133,7 @@ function showError() {
 }
 
 async function loadPrayer(key, refresh = false) {
-  const prayer = prayers[key];
   activePrayer = key;
-  title.textContent = prayer.title;
-  kicker.textContent = prayer.kicker;
   content.setAttribute('aria-labelledby', `tab-${key}`);
   content.setAttribute('aria-busy', 'true');
   content.replaceChildren();

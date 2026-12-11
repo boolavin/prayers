@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f3ec">
-    <meta name="description" content="Утренние и вечерние молитвенные правила с общими молитвами для тихого чтения и размышления.">
-    <title>Тихое место — молитвы на каждый день</title>
+    <meta name="description" content="Утренние и вечерние молитвенные правила и общие молитвы.">
+    <title>Утренние и вечерние молитвы</title>
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
   </head>
@@ -34,27 +34,20 @@
       </header>
 
       <main>
-        <section class="intro" aria-labelledby="page-title">
-          <p class="eyebrow"><span class="eyebrow-line"></span> МИНУТА ТИШИНЫ</p>
-          <h1 id="page-title">Остановиться.<br><span>Побыть в молитве.</span></h1>
-          <p class="intro-copy">Небольшое пространство для утренних и вечерних молитв. Выберите правило и читайте в своём ритме.</p>
-        </section>
-
         <section class="reading-area" aria-label="Молитвенное правило">
-          <div class="prayer-tabs" role="tablist" aria-label="Выберите время молитвенного правила">
+          <div class="prayer-tabs" role="tablist" aria-label="Выберите молитвенное правило">
             <button class="prayer-tab" id="tab-morning" type="button" role="tab" aria-selected="true" aria-controls="prayer-content" data-prayer="morning">
               <span class="tab-symbol" aria-hidden="true">☼</span>
-              <span>Утро</span>
+              <span>Утренние молитвы</span>
             </button>
             <button class="prayer-tab" id="tab-evening" type="button" role="tab" aria-selected="false" aria-controls="prayer-content" data-prayer="evening" tabindex="-1">
               <span class="tab-symbol" aria-hidden="true">☾</span>
-              <span>Вечер</span>
+              <span>Вечерние молитвы</span>
             </button>
           </div>
 
           <article class="prayer-card">
             <div class="card-topline">
-              <span class="reading-label"><span class="live-dot" aria-hidden="true"></span> ДЛЯ ЧТЕНИЯ</span>
               <div class="reading-tools" aria-label="Настройки чтения">
                 <button class="icon-button text-size-button" type="button" data-size-change="-1" aria-label="Уменьшить размер текста" title="Уменьшить текст">а−</button>
                 <button class="icon-button text-size-button" type="button" data-size-change="1" aria-label="Увеличить размер текста" title="Увеличить текст">а+</button>
@@ -69,30 +62,12 @@
               </div>
             </div>
             <div class="card-rule" aria-hidden="true"></div>
-            <div class="prayer-heading">
-              <p class="prayer-kicker" id="prayer-kicker">УТРЕННЕЕ ПРАВИЛО</p>
-              <h2 id="prayer-title">Утренние молитвы</h2>
-            </div>
-            <div class="card-rule heading-rule" aria-hidden="true"></div>
             <div class="prayer-copy" id="prayer-content" role="tabpanel" aria-labelledby="tab-morning" tabindex="0" aria-live="polite" aria-busy="true">
               <p class="state-message">Загружаем молитву…</p>
             </div>
-            <div class="card-bottomline">
-              <span class="ornament" aria-hidden="true">✳</span>
-              <span>Читайте не спеша</span>
-              <span class="ornament" aria-hidden="true">✳</span>
-            </div>
           </article>
         </section>
-
-        <p class="closing-note">Пусть здесь найдётся место тишине, вниманию и благодарности.</p>
       </main>
-
-      <footer class="footer">
-        <span>Тихое место</span>
-        <span class="footer-separator" aria-hidden="true">·</span>
-        <span>Пространство для молитвы</span>
-      </footer>
     </div>
   </body>
 </html>
