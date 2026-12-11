@@ -1,0 +1,17 @@
+{
+  "name": "Утренние и вечерние молитвы",
+  "short_name": "Молитвы",
+  "description": "Удобный сайт для чтения утренних и вечерних молитвенных правил",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#927a4f",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

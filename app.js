@@ -1,12 +1,15 @@
 const prayers = {
   morning: {
     file: 'morning.txt',
+    name: 'Утренние молитвы'
   },
   evening: {
     file: 'evening.txt',
+    name: 'Вечерние молитвы'
   },
   common: {
     file: 'common.txt',
+    name: 'Общие молитвы'
   },
 };
 
@@ -14,12 +17,16 @@ const tabs = [...document.querySelectorAll('.prayer-tab')];
 const content = document.querySelector('#prayer-content');
 const copyButton = document.querySelector('.copy-button');
 const themeButton = document.querySelector('.theme-toggle');
+const sizeButtons = document.querySelectorAll('[data-size-change]');
 const cache = new Map();
 const FETCH_TIMEOUT_MS = 15000;
+const MAX_RETRIES = 2;
+
 let activePrayer = 'morning';
 let currentText = '';
 let readingScale = 1;
 let followsSystemTheme = true;
+let retryCount = 0;
 
 function readPreference(key) {
   try {
@@ -129,6 +136,26 @@ async function fetchPrayer(key) {
   return cache.get(key);
 }
 
+function isOnline() {
+  return navigator.onLine !== false;
+}
+
+function showNetworkError() {
+  content.replaceChildren();
+  const message = document.createElement('p');
+  message.className = 'state-message';
+  message.textContent = 'Нет подключения к интернету. Проверьте ваше соединение.';
+  
+  const retry = document.createElement('button');
+  retry.className = 'retry-button';
+  retry.type = 'button';
+  retry.textContent = 'Попробовать снова';
+  retry.addEventListener('click', () => loadPrayer(activePrayer, true));
+  
+  content.append(message, retry);
+  content.setAttribute('aria-busy', 'false');
+}
+
 function showError() {
   content.replaceChildren();
   const isLocalFile = window.location.protocol === 'file:';
@@ -151,9 +178,19 @@ function showError() {
 }
 
 async function loadPrayer(key, refresh = false) {
+  if (!isOnline()) {
+    showNetworkError();
+    return;
+  }
+  
   activePrayer = key;
+  retryCount = 0;
+  
+  // Обновляем aria-атрибуты для доступности
   content.setAttribute('aria-labelledby', `tab-${key}`);
   content.setAttribute('aria-busy', 'true');
+  content.setAttribute('aria-label', `Содержимое: ${prayers[key].name}`);
+  
   content.replaceChildren();
 
   const loadingMessage = document.createElement('p');
@@ -172,10 +209,18 @@ async function loadPrayer(key, refresh = false) {
     }
     currentText = `${prayerText.trim()}\n\n${commonText.trim()}`;
     renderPrayer(prayerText, commonText);
-  } catch {
+    retryCount = 0; // Сбрасываем счётчик при успешной загрузке
+  } catch (error) {
+    console.error('Ошибка загрузки молитвы:', error);
     if (activePrayer === key) {
       currentText = '';
-      showError();
+      
+      if (retryCount < MAX_RETRIES) {
+        retryCount++;
+        setTimeout(() => loadPrayer(key), 1000 * retryCount); // Экспоненциальная задержка
+      } else {
+        showError();
+      }
     }
   } finally {
     if (activePrayer === key) {
@@ -254,14 +299,30 @@ themeButton.addEventListener('click', () => {
   savePreference('quiet-prayer-theme', theme);
 });
 
+// Обработчики событий сети
+window.addEventListener('online', () => {
+  if (!currentText) {
+    loadPrayer(activePrayer, true);
+  }
+});
+
+window.addEventListener('offline', () => {
+  if (!currentText) {
+    showNetworkError();
+  }
+});
+
+// Инициализация
 const savedTheme = readPreference('quiet-prayer-theme');
 followsSystemTheme = savedTheme !== 'dark' && savedTheme !== 'light';
 applyTheme(followsSystemTheme ? null : savedTheme);
+
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
   if (followsSystemTheme) {
     applyTheme(event.matches ? 'dark' : 'light');
   }
 });
+
 const savedScale = Number(readPreference('quiet-prayer-reading-scale'));
 setReadingScale(Number.isFinite(savedScale) && savedScale >= 0.8 && savedScale <= 1.3 ? savedScale : 1);
 loadPrayer(activePrayer);
