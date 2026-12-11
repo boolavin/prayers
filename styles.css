@@ -5,7 +5,7 @@
   --page: #f6f3ec;
   --paper: #fffefa;
   --ink: #292a24;
-  --muted: #89877d;
+  --muted: #716f65;
   --faint: #aaa79c;
   --line: #e9e5db;
   --accent: #927a4f;
@@ -93,38 +93,17 @@ a:focus-visible,
 }
 
 .topbar {
-  height: 82px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.brand-mark {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-}
-
-.brand-mark svg {
-  width: 30px;
-  height: 30px;
-}
-
-.brand-name {
-  font-family: 'Literata', Georgia, serif;
-  font-size: 15px;
-  letter-spacing: -.025em;
+.site-icon {
+  display: block;
+  width: auto;
+  height: 54px;
 }
 
 .icon-button {
@@ -134,8 +113,8 @@ a:focus-visible,
 }
 
 .theme-toggle {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 1px solid var(--line);
@@ -170,9 +149,9 @@ a:focus-visible,
 }
 
 .reading-area {
-  width: min(100%, 740px);
+  width: min(100%, 800px);
   margin: 0 auto;
-  padding-top: 40px;
+  padding-top: 32px;
 }
 
 .prayer-tabs {
@@ -194,7 +173,7 @@ a:focus-visible,
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   transition: background 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -240,8 +219,8 @@ a:focus-visible,
 }
 
 .text-size-button {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 5px;
@@ -262,14 +241,14 @@ a:focus-visible,
   align-items: center;
   gap: 6px;
   min-width: 36px;
-  min-height: 36px;
+  min-height: 44px;
   justify-content: center;
   padding: 5px 3px;
   border: 0;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
   transition: color 160ms ease;
 }
 
@@ -293,8 +272,8 @@ a:focus-visible,
   padding: 30px clamp(4px, 4vw, 34px) 25px;
   color: var(--ink);
   font-family: 'Literata', Georgia, serif;
-  font-size: calc(17px * var(--reading-scale));
-  line-height: 1.85;
+  font-size: calc(19px * var(--reading-scale));
+  line-height: 1.8;
   overflow-wrap: break-word;
   hyphens: auto;
   text-wrap: pretty;
@@ -315,7 +294,7 @@ a:focus-visible,
   margin: 0 0 25px;
   color: var(--ink);
   font-family: 'Literata', Georgia, serif;
-  font-size: calc(22px * var(--reading-scale));
+  font-size: calc(24px * var(--reading-scale));
   font-weight: 400;
   letter-spacing: -.035em;
   line-height: 1.4;
@@ -333,7 +312,7 @@ a:focus-visible,
 .prayer-copy .common-heading {
   margin: 26px 0 13px;
   color: var(--accent);
-  font-size: calc(19px * var(--reading-scale));
+  font-size: calc(21px * var(--reading-scale));
   font-weight: 400;
   line-height: 1.5;
 }
@@ -353,7 +332,7 @@ a:focus-visible,
 .state-message {
   color: var(--muted);
   font-family: 'DM Sans', sans-serif;
-  font-size: 13px;
+  font-size: 15px;
   text-align: center;
 }
 
@@ -366,7 +345,7 @@ a:focus-visible,
   background: transparent;
   color: var(--accent);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 @media (min-width: 601px) and (max-width: 760px) {
@@ -381,11 +360,15 @@ a:focus-visible,
   }
 
   .topbar {
-    height: 68px;
+    height: 56px;
+  }
+
+  .site-icon {
+    height: 50px;
   }
 
   .reading-area {
-    padding-top: 28px;
+    padding-top: 24px;
   }
 
   .prayer-tabs {
@@ -397,7 +380,7 @@ a:focus-visible,
     min-height: 44px;
     gap: 5px;
     padding: 0 8px;
-    font-size: 11px;
+    font-size: 13px;
     white-space: nowrap;
   }
 
@@ -414,17 +397,17 @@ a:focus-visible,
   }
 
   .copy-button {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
 
   .prayer-copy {
     padding: 26px 2px 25px;
-    font-size: calc(16px * var(--reading-scale));
+    font-size: calc(18px * var(--reading-scale));
   }
 
   .prayer-copy .common-heading {
-    font-size: calc(18px * var(--reading-scale));
+    font-size: calc(20px * var(--reading-scale));
   }
 
   .common-prayer-section {
@@ -445,7 +428,7 @@ a:focus-visible,
   .prayer-tab {
     gap: 4px;
     padding: 0 6px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .tab-symbol {
