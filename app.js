@@ -15,6 +15,7 @@ const content = document.querySelector('#prayer-content');
 const copyButton = document.querySelector('.copy-button');
 const themeButton = document.querySelector('.theme-toggle');
 const cache = new Map();
+const FETCH_TIMEOUT_MS = 15000;
 let activePrayer = 'morning';
 let currentText = '';
 let readingScale = 1;
@@ -106,29 +107,46 @@ function renderPrayer(prayerText, commonText) {
 }
 
 async function fetchPrayer(key) {
+  if (window.location.protocol === 'file:') {
+    throw new Error('Prayer files cannot be fetched from a file URL');
+  }
+
   if (!cache.has(key)) {
-    const response = await fetch(new URL(`src/${prayers[key].file}`, document.baseURI));
-    if (!response.ok) {
-      throw new Error(`Prayer request failed: ${response.status}`);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const response = await fetch(new URL(`src/${prayers[key].file}`, document.baseURI), {
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Prayer request failed: ${response.status}`);
+      }
+      cache.set(key, await response.text());
+    } finally {
+      window.clearTimeout(timeoutId);
     }
-    cache.set(key, await response.text());
   }
   return cache.get(key);
 }
 
 function showError() {
   content.replaceChildren();
+  const isLocalFile = window.location.protocol === 'file:';
   const message = document.createElement('p');
   message.className = 'state-message';
-  message.textContent = 'Не удалось загрузить текст. Проверьте соединение и попробуйте ещё раз.';
+  message.textContent = isLocalFile
+    ? 'Браузер не разрешает читать тексты при открытии index.html как файла. Запустите в папке проекта команду python3 -m http.server 8000 и откройте http://localhost:8000.'
+    : 'Не удалось загрузить текст. Проверьте соединение и попробуйте ещё раз.';
 
-  const retry = document.createElement('button');
-  retry.className = 'retry-button';
-  retry.type = 'button';
-  retry.textContent = 'Попробовать снова';
-  retry.addEventListener('click', () => loadPrayer(activePrayer, true));
-
-  content.append(message, retry);
+  content.append(message);
+  if (!isLocalFile) {
+    const retry = document.createElement('button');
+    retry.className = 'retry-button';
+    retry.type = 'button';
+    retry.textContent = 'Попробовать снова';
+    retry.addEventListener('click', () => loadPrayer(activePrayer, true));
+    content.append(retry);
+  }
   content.setAttribute('aria-busy', 'false');
 }
 
