@@ -93,7 +93,7 @@ a:focus-visible,
 }
 
 .topbar {
-  height: 60px;
+  height: 84px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -103,7 +103,7 @@ a:focus-visible,
 .site-icon {
   display: block;
   width: auto;
-  height: 54px;
+  height: 76px;
 }
 
 .icon-button {
@@ -360,11 +360,11 @@ a:focus-visible,
   }
 
   .topbar {
-    height: 56px;
+    height: 76px;
   }
 
   .site-icon {
-    height: 50px;
+    height: 68px;
   }
 
   .reading-area {
