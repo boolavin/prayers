@@ -93,18 +93,36 @@ a:focus-visible,
 }
 
 .topbar {
-  height: 120px;
+  height: 180px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
 }
 
+.icon-link {
+  display: block;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.icon-link:hover {
+  transform: scale(1.02);
+}
+
+.icon-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
 .site-icon {
   display: block;
   width: auto;
-  height: 100px;
-  border-radius: 6px;
+  height: 160px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .icon-button {
@@ -361,11 +379,11 @@ a:focus-visible,
   }
 
   .topbar {
-    height: 100px;
+    height: 140px;
   }
 
   .site-icon {
-    height: 80px;
+    height: 120px;
   }
 
   .reading-area {
@@ -473,14 +491,21 @@ a:focus-visible,
   }
 }
 
-/* Улучшение для очень больших экранов */
-@media (min-width: 1600px) {
-  .page-shell {
-    width: min(100% - 96px, 1400px);
+/* Увеличение иконки на больших экранах */
+@media (min-width: 1200px) {
+  .site-icon {
+    height: 180px;
   }
   
+  .topbar {
+    height: 200px;
+  }
+}
+
+/* Уменьшение верхнего отступа на мобильных */
+@media (max-width: 600px) {
   .reading-area {
-    width: min(100%, 1000px);
+    padding-top: 16px;
   }
 }
 

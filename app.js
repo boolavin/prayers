@@ -299,16 +299,127 @@ themeButton.addEventListener('click', () => {
   savePreference('quiet-prayer-theme', theme);
 });
 
-// Обработчики событий сети
-window.addEventListener('online', () => {
-  if (!currentText) {
-    loadPrayer(activePrayer, true);
+// Модальное окно для иконки
+const iconLink = document.querySelector('.icon-link');
+const modal = document.createElement('div');
+modal.className = 'icon-modal';
+modal.innerHTML = `
+  <div class="modal-content">
+    <button class="modal-close" aria-label="Закрыть">×</button>
+    <img src="src/jesus-christ.jpg" alt="Икона Иисуса Христа в полном размере" class="modal-image">
+    <p class="modal-caption">Икона Иисуса Христа</p>
+  </div>
+`;
+
+// Стили для модального окна
+const modalStyles = document.createElement('style');
+modalStyles.textContent = `
+  .icon-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  
+  .icon-modal.active {
+    display: flex;
+  }
+  
+  .modal-content {
+    position: relative;
+    max-width: 90%;
+    max-height: 90%;
+    background: var(--paper);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  }
+  
+  .modal-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 28px;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  
+  .modal-close:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  
+  .modal-image {
+    max-width: 100%;
+    max-height: 70vh;
+    border-radius: 8px;
+    display: block;
+    margin: 0 auto;
+  }
+  
+  .modal-caption {
+    text-align: center;
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  
+  @media (max-width: 600px) {
+    .modal-content {
+      padding: 15px;
+    }
+    
+    .modal-close {
+      top: 5px;
+      right: 10px;
+      font-size: 24px;
+    }
+  }
+`;
+
+document.head.appendChild(modalStyles);
+document.body.appendChild(modal);
+
+// Обработчики для модального окна
+iconLink.addEventListener('click', (e) => {
+  e.preventDefault();
+  modal.classList.add('active');
+  document.documentElement.style.overflow = 'hidden';
+});
+
+modal.querySelector('.modal-close').addEventListener('click', () => {
+  modal.classList.remove('active');
+  document.documentElement.style.overflow = '';
+});
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) {
+    modal.classList.remove('active');
+    document.documentElement.style.overflow = '';
   }
 });
 
-window.addEventListener('offline', () => {
-  if (!currentText) {
-    showNetworkError();
+// Закрытие по Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modal.classList.contains('active')) {
+    modal.classList.remove('active');
+    document.documentElement.style.overflow = '';
   }
 });
 
