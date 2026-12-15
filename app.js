@@ -303,13 +303,20 @@ themeButton.addEventListener('click', () => {
 const iconLink = document.querySelector('.icon-link');
 const modal = document.createElement('div');
 modal.className = 'icon-modal';
+modal.setAttribute('role', 'dialog');
+modal.setAttribute('aria-modal', 'true');
+modal.setAttribute('aria-labelledby', 'icon-modal-caption');
+modal.tabIndex = -1;
 modal.innerHTML = `
   <div class="modal-content">
-    <button class="modal-close" aria-label="Закрыть">×</button>
+    <button class="modal-close" type="button" aria-label="Закрыть">×</button>
     <img src="src/jesus-christ.jpg" alt="Икона Иисуса Христа в полном размере" class="modal-image">
-    <p class="modal-caption">Икона Иисуса Христа</p>
+    <p class="modal-caption" id="icon-modal-caption">Икона Иисуса Христа</p>
   </div>
 `;
+const modalCloseButton = modal.querySelector('.modal-close');
+let previousFocus = null;
+let previousOverflow = '';
 
 // Стили для модального окна
 const modalStyles = document.createElement('style');
@@ -327,11 +334,11 @@ modalStyles.textContent = `
     justify-content: center;
     padding: 20px;
   }
-  
+
   .icon-modal.active {
     display: flex;
   }
-  
+
   .modal-content {
     position: relative;
     max-width: 90%;
@@ -341,7 +348,7 @@ modalStyles.textContent = `
     padding: 20px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   }
-  
+
   .modal-close {
     position: absolute;
     top: 10px;
@@ -359,12 +366,12 @@ modalStyles.textContent = `
     border-radius: 50%;
     transition: background 0.2s ease, color 0.2s ease;
   }
-  
+
   .modal-close:hover {
     background: var(--accent-soft);
     color: var(--accent);
   }
-  
+
   .modal-image {
     max-width: 100%;
     max-height: 70vh;
@@ -372,19 +379,19 @@ modalStyles.textContent = `
     display: block;
     margin: 0 auto;
   }
-  
+
   .modal-caption {
     text-align: center;
     margin-top: 15px;
     color: var(--muted);
     font-size: 14px;
   }
-  
+
   @media (max-width: 600px) {
     .modal-content {
       padding: 15px;
     }
-    
+
     .modal-close {
       top: 5px;
       right: 10px;
@@ -396,30 +403,62 @@ modalStyles.textContent = `
 document.head.appendChild(modalStyles);
 document.body.appendChild(modal);
 
-// Обработчики для модального окна
+const pageContent = document.querySelector('.page-shell');
+let previousInert = false;
+
+function closeIconModal() {
+  modal.classList.remove('active');
+  document.documentElement.style.overflow = previousOverflow;
+  pageContent.inert = previousInert;
+  previousFocus?.focus();
+}
+
 iconLink.addEventListener('click', (e) => {
   e.preventDefault();
+  previousFocus = document.activeElement;
+  previousOverflow = document.documentElement.style.overflow;
+  previousInert = pageContent.inert;
+  pageContent.inert = true;
   modal.classList.add('active');
   document.documentElement.style.overflow = 'hidden';
+  modalCloseButton.focus();
 });
 
-modal.querySelector('.modal-close').addEventListener('click', () => {
-  modal.classList.remove('active');
-  document.documentElement.style.overflow = '';
-});
+modalCloseButton.addEventListener('click', closeIconModal);
 
 modal.addEventListener('click', (e) => {
   if (e.target === modal) {
-    modal.classList.remove('active');
-    document.documentElement.style.overflow = '';
+    closeIconModal();
+  }
+});
+
+modal.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab') {
+    return;
+  }
+
+  const focusableElements = Array.from(modal.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+  ));
+  const firstElement = focusableElements[0];
+  const lastElement = focusableElements[focusableElements.length - 1];
+
+  if (!firstElement) {
+    e.preventDefault();
+    modal.focus();
+  } else if (e.shiftKey && (document.activeElement === firstElement || document.activeElement === modal)) {
+    e.preventDefault();
+    lastElement.focus();
+  } else if (!e.shiftKey && (document.activeElement === lastElement || document.activeElement === modal)) {
+    e.preventDefault();
+    firstElement.focus();
   }
 });
 
 // Закрытие по Escape
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && modal.classList.contains('active')) {
-    modal.classList.remove('active');
-    document.documentElement.style.overflow = '';
+    closeIconModal();
   }
 });
 
