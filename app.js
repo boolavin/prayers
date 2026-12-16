@@ -26,7 +26,10 @@ let activePrayer = 'morning';
 let currentText = '';
 let readingScale = 1;
 let followsSystemTheme = true;
-let retryCount = 0;
+let activeRequest;
+let retryTimer;
+let copyTimer;
+const copyStatus = document.querySelector('.copy-status');
 
 function readPreference(key) {
   try {
@@ -113,47 +116,14 @@ function renderPrayer(prayerText, commonText) {
   content.append(mainSection, commonSection);
 }
 
-async function fetchPrayer(key) {
-  if (window.location.protocol === 'file:') {
-    throw new Error('Prayer files cannot be fetched from a file URL');
-  }
-
-  if (!cache.has(key)) {
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-    try {
-      const response = await fetch(new URL(`src/${prayers[key].file}`, document.baseURI), {
-        signal: controller.signal,
-      });
-      if (!response.ok) {
-        throw new Error(`Prayer request failed: ${response.status}`);
-      }
-      cache.set(key, await response.text());
-    } finally {
-      window.clearTimeout(timeoutId);
-    }
-  }
-  return cache.get(key);
-}
-
-function isOnline() {
-  return navigator.onLine !== false;
-}
-
-function showNetworkError() {
-  content.replaceChildren();
-  const message = document.createElement('p');
-  message.className = 'state-message';
-  message.textContent = 'Нет подключения к интернету. Проверьте ваше соединение.';
-  
-  const retry = document.createElement('button');
-  retry.className = 'retry-button';
-  retry.type = 'button';
-  retry.textContent = 'Попробовать снова';
-  retry.addEventListener('click', () => loadPrayer(activePrayer, true));
-  
-  content.append(message, retry);
-  content.setAttribute('aria-busy', 'false');
+async function fetchPrayer(key, signal) {
+  if (cache.has(key)) return cache.get(key);
+  const url = new URL(`src/${prayers[key].file}`, document.baseURI);
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`Prayer request failed: ${response.status}`);
+  const text = await response.text();
+  if (!signal.aborted) cache.set(key, text);
+  return text;
 }
 
 function showError() {
@@ -163,7 +133,9 @@ function showError() {
   message.className = 'state-message';
   message.textContent = isLocalFile
     ? 'Браузер не разрешает читать тексты при открытии index.html как файла. Запустите в папке проекта команду python3 -m http.server 8000 и откройте http://localhost:8000.'
-    : 'Не удалось загрузить текст. Проверьте соединение и попробуйте ещё раз.';
+    : navigator.onLine === false
+      ? 'Нет подключения к интернету. Проверьте ваше соединение.'
+      : 'Не удалось загрузить текст. Проверьте соединение и попробуйте ещё раз.';
 
   content.append(message);
   if (!isLocalFile) {
@@ -171,62 +143,62 @@ function showError() {
     retry.className = 'retry-button';
     retry.type = 'button';
     retry.textContent = 'Попробовать снова';
-    retry.addEventListener('click', () => loadPrayer(activePrayer, true));
+    retry.addEventListener('click', () => loadPrayer(activePrayer));
     content.append(retry);
   }
   content.setAttribute('aria-busy', 'false');
 }
 
-async function loadPrayer(key, refresh = false) {
-  if (!isOnline()) {
-    showNetworkError();
-    return;
-  }
-  
+function loadPrayer(key) {
+  clearTimeout(retryTimer);
+  activeRequest?.abort();
+  activeRequest = null;
   activePrayer = key;
-  retryCount = 0;
-  
-  // Обновляем aria-атрибуты для доступности
+  currentText = '';
+  copyButton.disabled = true;
+  clearTimeout(copyTimer);
+  copyStatus.textContent = '';
   content.setAttribute('aria-labelledby', `tab-${key}`);
   content.setAttribute('aria-busy', 'true');
-  content.setAttribute('aria-label', `Содержимое: ${prayers[key].name}`);
-  
-  content.replaceChildren();
 
   const loadingMessage = document.createElement('p');
   loadingMessage.className = 'state-message';
   loadingMessage.textContent = 'Загружаем молитву…';
-  content.append(loadingMessage);
+  content.replaceChildren(loadingMessage);
+  attemptLoad(key, 0);
+}
 
-  try {
-    if (refresh) {
-      cache.delete(key);
-      cache.delete('common');
-    }
-    const [prayerText, commonText] = await Promise.all([fetchPrayer(key), fetchPrayer('common')]);
-    if (activePrayer !== key) {
-      return;
-    }
-    currentText = `${prayerText.trim()}\n\n${commonText.trim()}`;
-    renderPrayer(prayerText, commonText);
-    retryCount = 0; // Сбрасываем счётчик при успешной загрузке
-  } catch (error) {
-    console.error('Ошибка загрузки молитвы:', error);
-    if (activePrayer === key) {
-      currentText = '';
-      
-      if (retryCount < MAX_RETRIES) {
-        retryCount++;
-        setTimeout(() => loadPrayer(key), 1000 * retryCount); // Экспоненциальная задержка
-      } else {
-        showError();
-      }
-    }
-  } finally {
-    if (activePrayer === key) {
-      content.setAttribute('aria-busy', 'false');
-    }
+async function attemptLoad(key, attempt) {
+  if (window.location.protocol === 'file:' ||
+      (navigator.onLine === false && (!cache.has(key) || !cache.has('common')))) {
+    showError();
+    return;
   }
+
+  const request = new AbortController();
+  activeRequest = request;
+  const timeout = setTimeout(() => request.abort(), FETCH_TIMEOUT_MS);
+  let texts;
+  try {
+    texts = await Promise.all([fetchPrayer(key, request.signal), fetchPrayer('common', request.signal)]);
+  } catch {
+    if (activeRequest !== request) return;
+    request.abort();
+    if (attempt < MAX_RETRIES && navigator.onLine !== false) {
+      retryTimer = setTimeout(() => attemptLoad(key, attempt + 1), 1000 * 2 ** attempt);
+    } else {
+      showError();
+    }
+    return;
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  if (activeRequest !== request) return;
+  renderPrayer(...texts);
+  currentText = texts.map(text => text.trim()).join('\n\n');
+  copyButton.disabled = false;
+  content.setAttribute('aria-busy', 'false');
 }
 
 function selectPrayer(key, moveFocus = false) {
@@ -262,34 +234,26 @@ for (const tab of tabs) {
   });
 }
 
-document.querySelectorAll('[data-size-change]').forEach((button) => {
+sizeButtons.forEach((button) => {
   button.addEventListener('click', () => {
     setReadingScale(readingScale + Number(button.dataset.sizeChange) * 0.1);
   });
 });
 
 copyButton.addEventListener('click', async () => {
-  if (!currentText || !navigator.clipboard) {
-    return;
-  }
+  if (!currentText) return;
+  const request = activeRequest;
+  let message;
   try {
-    await navigator.clipboard.writeText(currentText.trim());
-    copyButton.classList.add('is-copied');
-    copyButton.setAttribute('aria-label', 'Молитва скопирована');
-    const label = copyButton.querySelector('span');
-    if (label) {
-      label.textContent = 'Скопировано';
-    }
-    window.setTimeout(() => {
-      copyButton.classList.remove('is-copied');
-      copyButton.setAttribute('aria-label', 'Скопировать молитву');
-      if (label) {
-        label.textContent = 'Копировать';
-      }
-    }, 1800);
+    await navigator.clipboard.writeText(currentText);
+    message = 'Молитва скопирована';
   } catch {
-    copyButton.setAttribute('aria-label', 'Не удалось скопировать молитву');
+    message = 'Не удалось скопировать молитву. Выделите текст и скопируйте вручную.';
   }
+  if (request !== activeRequest) return;
+  clearTimeout(copyTimer);
+  copyStatus.textContent = message;
+  copyTimer = setTimeout(() => { copyStatus.textContent = ''; }, 4000);
 });
 
 themeButton.addEventListener('click', () => {
@@ -318,89 +282,6 @@ const modalCloseButton = modal.querySelector('.modal-close');
 let previousFocus = null;
 let previousOverflow = '';
 
-// Стили для модального окна
-const modalStyles = document.createElement('style');
-modalStyles.textContent = `
-  .icon-modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.85);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .icon-modal.active {
-    display: flex;
-  }
-
-  .modal-content {
-    position: relative;
-    max-width: 90%;
-    max-height: 90%;
-    background: var(--paper);
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  }
-
-  .modal-close {
-    position: absolute;
-    top: 10px;
-    right: 15px;
-    border: none;
-    background: none;
-    color: var(--muted);
-    font-size: 28px;
-    cursor: pointer;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: background 0.2s ease, color 0.2s ease;
-  }
-
-  .modal-close:hover {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .modal-image {
-    max-width: 100%;
-    max-height: 70vh;
-    border-radius: 8px;
-    display: block;
-    margin: 0 auto;
-  }
-
-  .modal-caption {
-    text-align: center;
-    margin-top: 15px;
-    color: var(--muted);
-    font-size: 14px;
-  }
-
-  @media (max-width: 600px) {
-    .modal-content {
-      padding: 15px;
-    }
-
-    .modal-close {
-      top: 5px;
-      right: 10px;
-      font-size: 24px;
-    }
-  }
-`;
-
-document.head.appendChild(modalStyles);
 document.body.appendChild(modal);
 
 const pageContent = document.querySelector('.page-shell');

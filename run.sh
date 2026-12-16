@@ -25,7 +25,7 @@ case $choice in
         echo "=== Проверка структуры файлов ==="
         echo "Проверяем наличие обязательных файлов..."
         
-        files=("index.html" "styles.css" "app.js" "favicon.svg" "README.md")
+        files=("index.html" "styles.css" "app.js" "favicon.svg" "site.webmanifest" "README.md")
         missing_files=()
         
         for file in "${files[@]}"; do
@@ -60,14 +60,7 @@ case $choice in
         ;;
     3)
         echo "=== Тестирование функциональности ==="
-        echo "Открываем тестовую страницу..."
-        if command -v xdg-open &> /dev/null; then
-            xdg-open test.html
-        elif command -v open &> /dev/null; then
-            open test.html
-        else
-            echo "Откройте файл test.html в браузере"
-        fi
+        python3 test.py
         ;;
     4)
         echo "Открываю сайт в браузере..."

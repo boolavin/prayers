@@ -11,6 +11,7 @@
     <meta property="og:description" content="Удобный сайт для чтения утренних и вечерних молитвенных правил">
     <meta property="og:type" content="website">
     <title>Утренние и вечерние молитвы | Православные молитвенные правила</title>
+    <link rel="manifest" href="site.webmanifest">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,7 +55,7 @@
                 <button class="icon-button text-size-button" type="button" data-size-change="-1" aria-label="Уменьшить размер текста" title="Уменьшить текст">а−</button>
                 <button class="icon-button text-size-button" type="button" data-size-change="1" aria-label="Увеличить размер текста" title="Увеличить текст">а+</button>
                 <span class="tool-divider" aria-hidden="true"></span>
-                <button class="copy-button" type="button" aria-label="Скопировать молитву">
+                <button class="copy-button" disabled type="button" aria-label="Скопировать молитву">
                   <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <rect x="7" y="6" width="9" height="11" rx="1.8" stroke="currentColor" stroke-width="1.4" />
                     <path d="M12.5 6V4.8A1.8 1.8 0 0 0 10.7 3H5.8A1.8 1.8 0 0 0 4 4.8v7.4A1.8 1.8 0 0 0 5.8 14H7" stroke="currentColor" stroke-width="1.4" />
@@ -63,6 +64,7 @@
                 </button>
               </div>
             </div>
+            <div class="copy-status" role="status"></div>
             <div class="card-rule" aria-hidden="true"></div>
             <div class="prayer-copy" id="prayer-content" role="tabpanel" aria-labelledby="tab-morning" tabindex="0" aria-live="polite" aria-busy="true">
               <p class="state-message">Загружаем молитву…</p>
