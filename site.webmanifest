@@ -4,8 +4,8 @@
   "description": "Удобный сайт для чтения утренних и вечерних молитвенных правил",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#f6f3ec",
-  "theme_color": "#927a4f",
+  "background_color": "#f4f1e8",
+  "theme_color": "#f4f1e8",
   "icons": [
     {
       "src": "icon-192.png",

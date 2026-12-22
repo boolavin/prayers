@@ -51,7 +51,7 @@ function applyTheme(theme) {
   const effectiveTheme = theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = effectiveTheme;
   themeButton.setAttribute('aria-label', effectiveTheme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему');
-  document.querySelector('meta[name="theme-color"]').content = effectiveTheme === 'dark' ? '#1d201d' : '#f6f3ec';
+  document.querySelector('meta[name="theme-color"]').content = effectiveTheme === 'dark' ? '#1d2721' : '#f4f1e8';
 }
 
 function setReadingScale(scale) {

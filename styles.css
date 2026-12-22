@@ -2,15 +2,17 @@
 
 :root {
   color-scheme: light;
-  --page: #f6f3ec;
-  --paper: #fffefa;
-  --ink: #292a24;
-  --muted: #716f65;
-  --faint: #aaa79c;
-  --line: #e9e5db;
-  --accent: #927a4f;
-  --accent-soft: #f1ecdf;
-  --shadow: 0 22px 65px rgb(61 54 38 / 7%), 0 2px 8px rgb(61 54 38 / 3%);
+  --page: #f4f1e8;
+  --paper: #fffdf7;
+  --ink: #30362d;
+  --muted: #687065;
+  --line: #e2ddd2;
+  --accent: #806427;
+  --accent-soft: #f0e9d9;
+  --heading: #24372b;
+  --tab-active: #345143;
+  --tab-ink: #f9f3e3;
+  --shadow: 0 8px 26px rgb(23 27 24 / 4%);
   --reading-scale: 1;
   font-family: 'DM Sans', sans-serif;
   font-synthesis: none;
@@ -21,37 +23,41 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --page: #1d201d;
-  --paper: #252925;
-  --ink: #ebe8de;
-  --muted: #a7a89d;
-  --faint: #888b80;
-  --line: #393e38;
-  --accent: #c6ad7d;
-  --accent-soft: #34352e;
-  --shadow: 0 22px 65px rgb(0 0 0 / 18%), 0 2px 8px rgb(0 0 0 / 10%);
+  --page: #1d2721;
+  --paper: #263229;
+  --ink: #e9e4d7;
+  --muted: #aeb6a5;
+  --line: #39483c;
+  --accent: #d8b56e;
+  --accent-soft: #364339;
+  --heading: #d8b56e;
+  --tab-active: #d5b574;
+  --tab-ink: #222d24;
+  --shadow: 0 8px 26px rgb(0 0 0 / 10%);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --page: #1d201d;
-    --paper: #252925;
-    --ink: #ebe8de;
-    --muted: #a7a89d;
-    --faint: #888b80;
-    --line: #393e38;
-    --accent: #c6ad7d;
-    --accent-soft: #34352e;
-    --shadow: 0 22px 65px rgb(0 0 0 / 18%), 0 2px 8px rgb(0 0 0 / 10%);
+    --page: #1d2721;
+    --paper: #263229;
+    --ink: #e9e4d7;
+    --muted: #aeb6a5;
+    --line: #39483c;
+    --accent: #d8b56e;
+    --accent-soft: #364339;
+    --heading: #d8b56e;
+    --tab-active: #d5b574;
+    --tab-ink: #222d24;
+    --shadow: 0 8px 26px rgb(0 0 0 / 10%);
   }
 
-  :root:not([data-theme='light']) .icon-sun {
-    display: none;
-  }
-
-  :root:not([data-theme='light']) .icon-moon {
+  :root:not([data-theme='light']) .theme-toggle .icon-sun {
     display: block;
+  }
+
+  :root:not([data-theme='light']) .theme-toggle .icon-moon {
+    display: none;
   }
 }
 
@@ -60,12 +66,9 @@
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgb(175 157 119 / 7%), transparent 48rem),
-    var(--page);
+  background: var(--page);
   color: var(--ink);
   transition: background-color 180ms ease, color 180ms ease;
 }
@@ -88,16 +91,16 @@ a:focus-visible,
 }
 
 .page-shell {
-  width: min(100% - 48px, 1040px);
+  width: min(100% - 56px, 780px);
   margin: 0 auto;
 }
 
 .topbar {
-  height: 180px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  position: relative;
+  height: 142px;
+  display: grid;
+  place-items: center;
+  padding-top: 20px;
 }
 
 .icon-link {
@@ -120,9 +123,10 @@ a:focus-visible,
 .site-icon {
   display: block;
   width: auto;
-  height: 160px;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  height: 108px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  box-shadow: 0 3px 10px rgb(21 28 21 / 13%);
 }
 
 .icon-button {
@@ -132,6 +136,9 @@ a:focus-visible,
 }
 
 .theme-toggle {
+  position: absolute;
+  top: 25px;
+  right: 0;
   width: 44px;
   height: 44px;
   display: grid;
@@ -149,17 +156,20 @@ a:focus-visible,
 }
 
 .theme-toggle svg {
-  width: 17px;
-  height: 17px;
+  width: 19px;
+  height: 19px;
 }
 
-.icon-moon,
-:root[data-theme='dark'] .icon-sun {
+.theme-toggle .icon-sun {
   display: none;
 }
 
-:root[data-theme='dark'] .icon-moon {
+:root[data-theme='dark'] .theme-toggle .icon-sun {
   display: block;
+}
+
+:root[data-theme='dark'] .theme-toggle .icon-moon {
+  display: none;
 }
 
 .common-heading {
@@ -168,16 +178,20 @@ a:focus-visible,
 }
 
 .reading-area {
-  width: min(100%, 800px);
   margin: 0 auto;
-  padding-top: 32px;
+  padding: 12px 0 36px;
 }
 
 .prayer-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 7px;
-  margin: 0 0 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 460px);
+  margin: 0 auto 18px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--paper) 70%, var(--page));
 }
 
 .prayer-tab {
@@ -186,13 +200,15 @@ a:focus-visible,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 17px;
-  border: 1px solid transparent;
-  border-radius: 99px;
+  padding: 8px;
+  border: 0;
+  border-radius: 9px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
   transition: background 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -201,30 +217,29 @@ a:focus-visible,
 }
 
 .prayer-tab[aria-selected='true'] {
-  border-color: var(--line);
-  background: var(--paper);
-  box-shadow: 0 3px 12px rgb(61 54 38 / 4%);
-  color: var(--ink);
+  background: var(--tab-active);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 7%);
+  color: var(--tab-ink);
 }
 
 .tab-symbol {
-  color: var(--accent);
-  font-size: 17px;
-  line-height: 1;
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 .prayer-card {
   overflow: hidden;
-  padding: 0 48px;
-  border: 1px solid color-mix(in srgb, var(--line) 90%, transparent);
-  border-radius: 10px;
+  padding: 0 38px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
   background: var(--paper);
   box-shadow: var(--shadow);
   transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 .card-topline {
-  min-height: 57px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -234,7 +249,7 @@ a:focus-visible,
 .reading-tools {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
 }
 
 .text-size-button {
@@ -244,8 +259,8 @@ a:focus-visible,
   border: 1px solid transparent;
   border-radius: 5px;
   color: var(--muted);
-  font-family: 'Literata', Georgia, serif;
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 500;
   transition: color 160ms ease, border-color 160ms ease;
 }
 
@@ -259,7 +274,7 @@ a:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-width: 36px;
+  min-width: 44px;
   min-height: 44px;
   justify-content: center;
   padding: 5px 3px;
@@ -276,8 +291,8 @@ a:focus-visible,
 }
 
 .copy-button svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
 }
 
 .card-rule {
@@ -287,11 +302,13 @@ a:focus-visible,
 
 .prayer-copy {
   min-height: 230px;
-  padding: 30px clamp(4px, 4vw, 34px) 25px;
+  max-width: 610px;
+  margin: 0 auto;
+  padding: 23px 0 30px;
   color: var(--ink);
   font-family: 'Literata', Georgia, serif;
-  font-size: calc(19px * var(--reading-scale));
-  line-height: 1.8;
+  font-size: calc(20px * var(--reading-scale));
+  line-height: 1.72;
   overflow-wrap: break-word;
   hyphens: auto;
   text-wrap: pretty;
@@ -303,24 +320,23 @@ a:focus-visible,
 }
 
 .common-prayer-section {
-  margin-top: 18px;
-  padding-top: 29px;
+  margin-top: 1.5em;
+  padding-top: 1.5em;
   border-top: 1px solid var(--line);
 }
 
 .section-title {
-  margin: 0 0 25px;
-  color: var(--ink);
+  margin: 0 0 1.2em;
+  color: var(--heading);
   font-family: 'Literata', Georgia, serif;
-  font-size: calc(24px * var(--reading-scale));
-  font-weight: 400;
-  letter-spacing: -.035em;
+  font-size: 1.3em;
+  font-weight: 500;
   line-height: 1.4;
   text-align: center;
 }
 
 .prayer-copy p {
-  margin: 0 0 21px;
+  margin: 0 0 1.05em;
 }
 
 .prayer-copy p:last-child {
@@ -328,10 +344,10 @@ a:focus-visible,
 }
 
 .prayer-copy .common-heading {
-  margin: 26px 0 13px;
-  color: var(--accent);
-  font-size: calc(21px * var(--reading-scale));
-  font-weight: 400;
+  margin: 1.3em 0 .7em;
+  color: var(--heading);
+  font-size: 1.02em;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -340,9 +356,9 @@ a:focus-visible,
 }
 
 .prayer-copy hr {
-  width: 42px;
+  width: 48px;
   height: 1px;
-  margin: 27px auto;
+  margin: 1.5em auto;
   border: 0;
   background: var(--line);
 }
@@ -374,40 +390,43 @@ a:focus-visible,
 
 @media (max-width: 600px) {
   .page-shell {
-    width: min(100% - 32px, 460px);
+    width: min(100% - 26px, 460px);
   }
 
   .topbar {
-    height: 140px;
+    height: 120px;
+    padding-top: 14px;
   }
 
   .site-icon {
-    height: 120px;
+    height: 92px;
+  }
+
+  .theme-toggle {
+    top: 19px;
   }
 
   .reading-area {
-    padding-top: 24px;
+    padding-top: 9px;
+    padding-bottom: 22px;
   }
 
   .prayer-tabs {
-    gap: 1px;
     margin-bottom: 13px;
   }
 
   .prayer-tab {
-    min-height: 44px;
-    gap: 5px;
-    padding: 0 8px;
+    gap: 6px;
+    padding: 8px 4px;
     font-size: 13px;
-    white-space: nowrap;
   }
 
   .prayer-card {
-    padding: 0 20px;
+    padding: 0 18px;
   }
 
   .card-topline {
-    min-height: 53px;
+    min-height: 52px;
   }
 
   .copy-button span {
@@ -420,46 +439,29 @@ a:focus-visible,
   }
 
   .prayer-copy {
-    padding: 26px 2px 25px;
+    padding: 18px 0 22px;
     font-size: calc(18px * var(--reading-scale));
-  }
-
-  .prayer-copy .common-heading {
-    font-size: calc(20px * var(--reading-scale));
-  }
-
-  .common-prayer-section {
-    margin-top: 13px;
-    padding-top: 25px;
   }
 }
 
 @media (max-width: 370px) {
-  .page-shell {
-    width: min(100% - 24px, 340px);
-  }
-
   .prayer-card {
-    padding: 0 15px;
+    padding-inline: 15px;
   }
 
   .prayer-tab {
     gap: 4px;
-    padding: 0 6px;
     font-size: 12px;
   }
 
   .tab-symbol {
-    font-size: 15px;
+    width: 16px;
+    height: 16px;
   }
 }
 
 /* Базовые стили для экономии трафика */
 @media (prefers-reduced-data: reduce) {
-  body {
-    background: var(--page);
-  }
-  
   .prayer-card {
     box-shadow: none;
   }
@@ -467,9 +469,18 @@ a:focus-visible,
 
 /* Улучшенная печать */
 @media print {
+  :root,
+  :root[data-theme] {
+    --page: white;
+    --paper: white;
+    --ink: black;
+    --heading: black;
+    --line: #bbb;
+    --muted: #444;
+  }
+
   body {
     background: white;
-    color: black;
   }
   
   .topbar,
@@ -487,24 +498,6 @@ a:focus-visible,
   .prayer-copy {
     font-size: 12pt;
     line-height: 1.6;
-  }
-}
-
-/* Увеличение иконки на больших экранах */
-@media (min-width: 1200px) {
-  .site-icon {
-    height: 180px;
-  }
-  
-  .topbar {
-    height: 200px;
-  }
-}
-
-/* Уменьшение верхнего отступа на мобильных */
-@media (max-width: 600px) {
-  .reading-area {
-    padding-top: 16px;
   }
 }
 

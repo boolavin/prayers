@@ -69,14 +69,59 @@ async function run() {
     panel.textContent.includes(texts.morning.slice(0, 25)), 'Утренний текст, общие молитвы и икона');
 
   const theme = doc.documentElement.dataset.theme;
-  find('.theme-toggle').click();
-  check(doc.documentElement.dataset.theme !== theme, 'Смена темы');
+  const toggle = find('.theme-toggle');
+  const style = doc.createElement('style');
+  style.textContent = '* { transition: none !important; }';
+  doc.head.append(style);
   panel.style.transition = 'none';
+
+  function contrast(first, second) {
+    function luminance(color) {
+      const rgb = color.match(/\d+/g).map(channel => {
+        const value = Number(channel) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    }
+    const [a, b] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+    return (a + 0.05) / (b + 0.05);
+  }
+
+  for (const mode of ['light', 'dark']) {
+    if (doc.documentElement.dataset.theme !== mode) toggle.click();
+    const textStyle = win.getComputedStyle(panel);
+    const cardStyle = win.getComputedStyle(find('.prayer-card'));
+    const tabStyle = win.getComputedStyle(morning);
+    check(contrast(textStyle.color, cardStyle.backgroundColor) >= 7 &&
+      contrast(tabStyle.color, tabStyle.backgroundColor) >= 4.5, 'Контраст текста и вкладки — ' + mode);
+    check(find('meta[name="theme-color"]').content === (mode === 'dark' ? '#1d2721' : '#f4f1e8') &&
+      win.getComputedStyle(find(mode === 'dark' ? '.icon-sun' : '.icon-moon')).display !== 'none',
+      'Цвет браузера и значок темы — ' + mode);
+
+    for (const width of [320, 360, 390, 1024]) {
+      frame.width = width;
+      await sleep(30);
+      const root = doc.documentElement;
+      const icon = find('.site-icon').getBoundingClientRect();
+      const header = find('.topbar').getBoundingClientRect();
+      const textWidth = panel.getBoundingClientRect().width;
+      const fontSize = parseFloat(win.getComputedStyle(panel).fontSize);
+      check(root.scrollWidth <= root.clientWidth &&
+        Math.abs(icon.left + icon.width / 2 - (header.left + header.width / 2)) < 1 &&
+        textWidth <= 610 && fontSize === (width <= 600 ? 18 : 20) &&
+        morning.getBoundingClientRect().height >= 44 && evening.getBoundingClientRect().height >= 44,
+        'Вёрстка, центрирование и размер текста — ' + mode + ', ' + width + ' px');
+    }
+  }
+  frame.width = 360;
+  if (doc.documentElement.dataset.theme === theme) toggle.click();
+  check(doc.documentElement.dataset.theme !== theme &&
+    win.localStorage.getItem('quiet-prayer-theme') === doc.documentElement.dataset.theme, 'Смена и сохранение темы');
   const size = () => parseFloat(win.getComputedStyle(panel).fontSize);
   const before = size();
   find('[data-size-change="1"]').click();
   await sleep(300);
-  check(size() > before, 'Увеличение текста');
+  check(size() > before && win.localStorage.getItem('quiet-prayer-reading-scale') === '1.1', 'Увеличение и сохранение размера текста');
   const link = find('.icon-link');
   link.focus();
   link.click();
