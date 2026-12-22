@@ -46,9 +46,24 @@ async function run() {
     texts[key] = (await response.text()).trim();
     check(response.ok && texts[key], 'Доступен текст ' + key);
   }
-  for (const rel of ['manifest', 'icon']) {
+  const manifestResponse = await fetch(find('link[rel="manifest"]').href);
+  check(manifestResponse.ok, 'manifest');
+  const manifest = await manifestResponse.json();
+  const hasIcon = (size, purpose) => manifest.icons.some(icon =>
+    icon.sizes === size && icon.purpose === purpose);
+  check(hasIcon('192x192', 'any') && hasIcon('512x512', 'any') &&
+    hasIcon('512x512', 'maskable'), 'Размеры иконок Android');
+  for (const icon of manifest.icons) {
+    const response = await fetch(new URL(icon.src, manifestResponse.url));
+    check(response.ok && response.headers.get('content-type') === 'image/png',
+      'Доступна иконка ' + icon.src);
+    const png = new DataView(await response.arrayBuffer());
+    check(png.getUint32(0) === 0x89504e47 &&
+      icon.sizes === png.getUint32(16) + 'x' + png.getUint32(20), 'Размер ' + icon.src);
+  }
+  for (const rel of ['icon', 'apple-touch-icon']) {
     const response = await fetch(find('link[rel="' + rel + '"]').href);
-    check(response.ok && (rel !== 'manifest' || (await response.json()).icons.length), rel);
+    check(response.ok, rel);
   }
   check(find('.site-icon').naturalWidth && find('.common-prayer-section p') &&
     panel.textContent.includes(texts.morning.slice(0, 25)), 'Утренний текст, общие молитвы и икона');

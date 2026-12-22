@@ -25,7 +25,7 @@ case $choice in
         echo "=== Проверка структуры файлов ==="
         echo "Проверяем наличие обязательных файлов..."
         
-        files=("index.html" "styles.css" "app.js" "favicon.svg" "site.webmanifest" "README.md")
+        files=("index.html" "styles.css" "app.js" "favicon.svg" "icon-192.png" "icon-512.png" "icon-512-maskable.png" "site.webmanifest" "README.md")
         missing_files=()
         
         for file in "${files[@]}"; do
